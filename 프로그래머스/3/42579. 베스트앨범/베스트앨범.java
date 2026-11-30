@@ -1,34 +1,37 @@
 import java.util.*;
-    
+
 class Solution {
     public int[] solution(String[] genres, int[] plays) {
         Map<String, Integer> totals = new HashMap<>();
         Map<String, List<Integer>> indexOfPlays = new HashMap<>();
         
-        int n = genres.length;
-        for (int i = 0; i < n; i++) {
-            totals.put(genres[i], totals.getOrDefault(genres[i], 0) + plays[i]);
-            indexOfPlays.computeIfAbsent(genres[i], key -> new ArrayList<>())
-                .add(i);
+        for (int i = 0; i < genres.length; i++) {
+            String genre = genres[i];
+            int play = plays[i];
+            
+            totals.put(genre, totals.getOrDefault(genre, 0) + play);
+            List<Integer> index = indexOfPlays.getOrDefault(genre, new ArrayList<>());
+            index.add(i);
+            indexOfPlays.put(genre, index);
         }
         
         Map<Integer, List<Integer>> answers = new TreeMap<>(Comparator.reverseOrder());
         for (String genre : totals.keySet()) {
             Integer total = totals.get(genre);
-            List<Integer> indexOfPlay = indexOfPlays.get(genre);
-            indexOfPlay.sort((a, b) -> {
-                if (plays[a] != plays[b]) {
-                    return Integer.compare(plays[b], plays[a]);
+            List<Integer> index = indexOfPlays.get(genre);
+            index.sort((a, b) -> {
+                if (plays[a] == plays[b]) {
+                    return Integer.compare(a, b);
                 }
-                return Integer.compare(a, b);
+                return Integer.compare(plays[b], plays[a]);
             });
-            
-            answers.put(total, indexOfPlay);
+            answers.put(total, index);
         }
         
         List<Integer> answer = new ArrayList<>();
         for (List<Integer> index : answers.values()) {
-            for (int i = 0; i < 2 && i < index.size(); i++) {
+            int count = Math.min(2, index.size());
+            for (int i = 0; i < count; i++) {
                 answer.add(index.get(i));
             }
         }
